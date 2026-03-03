@@ -53,11 +53,11 @@ def choose_single_control_point(points):
 def draw_graph(G, pos, control_points=None):
     plt.figure(figsize=(8, 8))
 
-    # Drawing nodes
+    # ---- Draw nodes (unchanged) ----
     for node, (x, y) in pos.items():
         plt.scatter(x, y, color='black')
 
-    # If no bundling, draw straight edges
+    # ---- If no bundling, draw straight edges ----
     if control_points is None:
         for u, v in G.edges():
             plt.plot([pos[u][0], pos[v][0]],
@@ -65,12 +65,12 @@ def draw_graph(G, pos, control_points=None):
                      color='gray',
                      alpha=0.6)
 
+    # ---- If bundling exists ----
     else:
         for u, v in G.edges():
-
             e = tuple(sorted((u, v)))
 
-            # If this edge was bundled
+            # Bundled edge -> draw as navy single-bend curve
             if e in control_points:
                 pts = control_points[e]
                 p0 = pos[u]
@@ -79,7 +79,7 @@ def draw_graph(G, pos, control_points=None):
                 cp = choose_single_control_point(pts)
 
                 if cp is None:
-                    # Fallback to straight
+                    # fallback straight
                     plt.plot([p0[0], p2[0]],
                              [p0[1], p2[1]],
                              color='gray',
@@ -87,15 +87,16 @@ def draw_graph(G, pos, control_points=None):
                 else:
                     xs, ys = quad_bezier(p0, cp, p2, n=60)
                     plt.plot(xs, ys,
-                             color='gray',
-                             alpha=0.6)
+                             color='navy',
+                             linewidth=1.8,
+                             alpha=0.85)
 
-            # If not bundled, draw straight
+            # Not bundled -> keep straight default grey
             else:
                 plt.plot([pos[u][0], pos[v][0]],
                          [pos[u][1], pos[v][1]],
                          color='gray',
-                         alpha=0.6)
+                         alpha=0.5)
 
     plt.axis('off')
     plt.show()
